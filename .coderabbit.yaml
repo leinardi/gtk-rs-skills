@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit's review settings for this repository (docs.coderabbit.ai/reference/configuration).
+# The review rules themselves are not repeated here: CodeRabbit reads AGENTS.md and the skills
+# under .agents/skills/ as code guidelines by default. This file only says what not to review and
+# which of its linters to leave to the commit hooks and CI.
+language: en-US
+
+reviews:
+  profile: chill
+  poem: false
+  in_progress_fortune: false
+  sequence_diagrams: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    # Dependency bumps are checked by pre-commit on every file and the unit tests in CI.
+    ignore_usernames:
+      - dependabot[bot]
+
+  # Fetched from leinardi/make-common (AGENTS.md): changes belong upstream.
+  path_filters:
+    - "!.mk/help.mk"
+    - "!.mk/pre-commit.mk"
+    - "!scripts/bootstrap-mk-common.sh"
+
+  # The commit hooks and CI already run these, with the repository's own configuration. Clippy runs
+  # in CI on the app generated from the template, the only Rust here.
+  tools:
+    actionlint:
+      enabled: false
+    checkmake:
+      enabled: false
+    clippy:
+      enabled: false
+    markdownlint:
+      enabled: false
+    ruff:
+      enabled: false
+    shellcheck:
+      enabled: false
+    yamllint:
+      enabled: false
+
+chat:
+  art: false
