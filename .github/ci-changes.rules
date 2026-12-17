@@ -32,6 +32,7 @@ none  tests/*
 none  skills/.markdownlint-cli2.yaml
 none  .editorconfig
 none  .gitignore
+none  .license-headers.conf
 none  .markdownlint-cli2.yaml
 none  .pre-commit-config.yaml
 none  .prettierignore
