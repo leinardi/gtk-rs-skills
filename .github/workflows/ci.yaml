@@ -128,7 +128,10 @@ jobs:
     timeout-minutes: 60
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
-      options: --privileged
+      # flatpak-builder updates the image's SDK once Flathub has a newer one, which hardlinks between
+      # the image's layers and the container's own and fails ("Invalid cross-device link") unless
+      # the installation is on a volume.
+      options: --privileged --volume /var/lib/flatpak
 
     steps:
       - name: Checkout
@@ -159,7 +162,10 @@ jobs:
     timeout-minutes: 60
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
-      options: --privileged
+      # flatpak-builder updates the image's SDK once Flathub has a newer one, which hardlinks between
+      # the image's layers and the container's own and fails ("Invalid cross-device link") unless
+      # the installation is on a volume.
+      options: --privileged --volume /var/lib/flatpak
 
     steps:
       - name: Checkout
