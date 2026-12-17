@@ -9,7 +9,6 @@
       "Bash(make template-check)",
       "Bash(make template-flatpak)",
       "Bash(pre-commit run *)",
-      "Bash(scripts/check-license-headers.sh)",
       "Bash(cargo check *)",
       "Bash(cargo clippy *)",
       "Bash(cargo fmt *)",

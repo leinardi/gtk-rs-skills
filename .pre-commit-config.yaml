@@ -95,6 +95,11 @@ repos:
         name: shellcheck (json output)
         args: ["-f", "json", "-x"]
         stages: [manual]
+  # Every source file carries the MIT header; .license-headers.conf says which files are governed.
+  - repo: https://github.com/leinardi/make-common
+    rev: v1.21.0
+    hooks:
+      - id: check-license-headers
   - repo: local
     hooks:
       - id: prettier-yaml
@@ -105,16 +110,6 @@ repos:
         files: \.(yml|yaml)$
         exclude: ^skills/gtk-rs-new-app/assets/template/
         args: ["--write"]
-      # Every source file carries the MIT header. Reads the whole tree, so it always runs; pinned
-      # to one stage because always_run makes a hook eligible at every installed stage, and
-      # commit-msg is one of them.
-      - id: check-license-headers
-        name: licence headers
-        entry: scripts/check-license-headers.sh
-        language: system
-        pass_filenames: false
-        always_run: true
-        stages: [pre-commit]
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:
