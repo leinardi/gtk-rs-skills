@@ -31,3 +31,5 @@ someone's code. In scope:
 
 Out of scope: vulnerabilities in GTK, libadwaita, gtk-rs or other upstream projects (report them
 upstream), and generated projects after the user has modified them.
+
+<!-- Throwaway change for a CI check. -->
