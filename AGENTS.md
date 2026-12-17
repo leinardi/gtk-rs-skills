@@ -59,7 +59,8 @@ build, run or pass validation.
 | `skills/gtk-rs-development/references/*.md` | Topic references loaded on demand. |
 | `skills/gtk-rs-new-app/assets/template/` | The project template; `{{TOKENS}}` are substituted by the generator. Exempt from YAML/Markdown linters and the licence-header check. |
 | `skills/gtk-rs-new-app/scripts/new_app.py` | The generator; run as `python3 -I`, standard library only. |
-| `tests/` | pytest suite for the generator and for `scripts/release_bump.py`. |
+| `tests/` | pytest suite for the generator, for `scripts/release_bump.py` and for which CI jobs a pull request may skip. |
+| `.github/ci-changes.rules` | What a changed path needs in CI. Only `ci.yaml`'s `changes` job decides a skip, with gh-composite-actions' `ci-changes` and the base commit's rules; a path no rule matches runs everything, and `ci-result` accepts a skip only on an explicit `false`. |
 | `.mk/test.mk` | Local make targets (`test`, `template-generate`, `template-check`, `template-flatpak`). |
 | `.mk/release.mk`, `scripts/release_bump.py` | `make release-bump VERSION=X.Y.Z`: writes the version into `.claude-plugin/plugin.json` for the Release workflow. |
 | `.mk/help.mk`, `.mk/pre-commit.mk`, `scripts/bootstrap-mk-common.sh` | Fetched from `leinardi/make-common`; change them upstream. |
@@ -88,7 +89,8 @@ Run before considering an edit done. `make check` applies to every row.
 | `skills/**` guidance or references | compile every Rust/Blueprint snippet you touched against the pinned crates (rule 1) |
 | `skills/gtk-rs-new-app/**` (template, generator) | `make test`, `make template-check` |
 | `tests/**`, `scripts/release_bump.py`, `.mk/release.mk` | `make test`; for the bump, `make release-bump VERSION=<higher>` shows a one-line diff (then restore the file) |
-| `.github/workflows/**`, `.github/dependabot.yml` | `pre-commit run actionlint --all-files`; reason through each trigger the workflow has |
+| `.github/workflows/**`, `.github/dependabot.yml` | `pre-commit run actionlint --all-files`, `make test`; reason through each trigger the workflow has |
+| `.github/ci-changes.rules`, a new top-level path | `make test`; a `none` rule is only for a path neither template job reads |
 | `**/*.md` | `make check` (markdownlint); prose wrapped at 100 columns |
 
 ## Commits

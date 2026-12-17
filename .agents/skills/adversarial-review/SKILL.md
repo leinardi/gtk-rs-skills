@@ -64,6 +64,10 @@ number or behavioural claim:
 - **Skill metadata**: descriptions still say what and when, stay under 1024
   characters, and were not narrowed in a way that stops triggering.
 - **Attribution**: adapted third-party material is in `THIRD_PARTY_NOTICES.md`.
+- **CI skips**: only `ci.yaml`'s `changes` job decides one, from
+  `.github/ci-changes.rules`. A `none` rule for a path the template jobs read, a
+  skip decided elsewhere, or a condition that skips on a missing decision is a
+  finding.
 - **Commit types**: `feat`/`fix` only for what ships (skills, references,
   template); tooling and CI never use `perf`/`refactor`.
 

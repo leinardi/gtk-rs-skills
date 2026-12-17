@@ -1,0 +1,45 @@
+# What a changed path needs in CI, for gh-composite-actions' ci-changes: <outputs> <glob>, the first
+# match wins, and * matches / too. code runs the template-check and template-clippy jobs; every other
+# job always runs, and there is no dependency audit here. A path no rule matches runs everything, so
+# a new top-level path needs a rule (tests/test_ci_gates.py).
+
+# What the template jobs read: the generator and the template (documentation inside it included), the
+# workflow that holds them, and these rules.
+code  skills/gtk-rs-new-app/*
+code  .github/workflows/ci.yaml
+code  .github/ci-changes.rules
+
+# Documentation and guidance.
+none  docs/*
+none  skills/gtk-rs-development/*
+none  skills/gtk-rs-review/*
+none  *.md
+none  .agents/*
+none  .serena/*
+none  LICENSE
+none  .coderabbit.yaml
+
+# Tooling and configuration, read by jobs that always run (pre-commit-all and test) or by none. The
+# template jobs call the generator directly, not through make.
+none  .claude/*
+none  .claude-plugin/*
+none  .github/*
+none  .idea/*
+none  .mk/*
+none  Makefile
+none  scripts/*
+none  tests/*
+none  skills/.markdownlint-cli2.yaml
+none  .editorconfig
+none  .gitignore
+none  .markdownlint-cli2.yaml
+none  .pre-commit-config.yaml
+none  .prettierignore
+none  .prettierrc.json
+none  .ruff.toml
+none  .shellcheckrc
+none  .yamllint.yaml
+none  checkmake.ini
+none  mypy.ini
+none  pytest.ini
+none  requirements-dev.txt
