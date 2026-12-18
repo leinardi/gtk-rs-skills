@@ -202,7 +202,11 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
-      options: --privileged
+      # --install-deps-from updates the runtimes the image ships, and on overlayfs that update can fail
+      # with "Invalid cross-device link" (a rename of a directory of an image layer). An anonymous
+      # volume on /var/lib/flatpak, which Docker fills from the image, keeps the installation off the
+      # overlay.
+      options: --privileged --volume /var/lib/flatpak
     steps:
       - uses: actions/checkout@v4
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
@@ -215,15 +219,21 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
-      options: --privileged
+      # --install-deps-from updates the runtimes the image ships, and on overlayfs that update can fail
+      # with "Invalid cross-device link" (a rename of a directory of an image layer). An anonymous
+      # volume on /var/lib/flatpak, which Docker fills from the image, keeps the installation off the
+      # overlay.
+      options: --privileged --volume /var/lib/flatpak
     steps:
       - uses: actions/checkout@v4
+      # No --user: in this container the flathub remote and the SDK are system-wide, and a
+      # per-user flatpak-builder finds no remote to install from.
       - run: |
-          flatpak-builder --user --disable-rofiles-fuse --install-deps-from=flathub --keep-build-dirs \
+          flatpak-builder --disable-rofiles-fuse --install-deps-from=flathub --keep-build-dirs \
             --stop-at=my-app flatpak_app build-aux/com.example.MyApp.Devel.json
           flatpak build-finish --share=network flatpak_app
           echo "cd .. && cargo clippy --all-targets -- -D warnings" | \
-            flatpak-builder --user --disable-rofiles-fuse \
+            flatpak-builder --disable-rofiles-fuse \
             --build-shell=my-app flatpak_app build-aux/com.example.MyApp.Devel.json
 ```
 
