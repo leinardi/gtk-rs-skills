@@ -11,7 +11,7 @@ messages are checked when you commit, not when the release runs.
 
 ```console
 make dev-deps         # the pinned development dependencies, once per checkout
-make test             # the generator unit tests
+make test             # the unit tests, in parallel (PYTEST_WORKERS=0 for one process)
 make check            # pre-commit on every file
 make check-stage      # pre-commit on the staged files only
 make template-check   # generate an app from the template, lint it, build and test it with Meson
