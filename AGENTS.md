@@ -71,7 +71,7 @@ build, run or pass validation.
 make help             # every target
 make pre-commit-install
 make check            # pre-commit on every file
-make test             # generator unit tests (no GTK needed)
+make test             # unit tests, in parallel, no GTK needed (PYTEST_ARGS="<file> -x" for some)
 make template-check   # generate + fmt + clippy + meson build/test (needs GTK 4.22, libadwaita 1.9, blueprint-compiler)
 make template-flatpak # generate + flatpak-builder (GNOME 50 SDK)
 ```

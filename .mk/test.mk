@@ -44,10 +44,19 @@ endif
 
 UV_RUN = $(UV) run --no-project --with-requirements $(REPO_ROOT)/requirements-dev.txt python
 
+# The tests run in parallel, as in the sibling repositories. The gain is small here (about 5 seconds
+# down to 3): one test takes 2 seconds, and more than 4 workers bring next to nothing. A slower suite
+# that copies this should measure its own --maxprocesses. Set PYTEST_WORKERS=0 to debug in one
+# process, and PYTEST_ARGS for one file or test:
+#   make test PYTEST_WORKERS=0 PYTEST_ARGS="tests/test_new_app.py -x"
+PYTEST_WORKERS ?= auto
+PYTEST_ARGS ?=
+PYTEST_PARALLEL = -n $(PYTEST_WORKERS) --maxprocesses 4
+
 .PHONY: dev-deps
-dev-deps: ## Install the pinned Python development dependencies (pytest)
+dev-deps: ## Install the pinned Python development dependencies (pytest, pytest-xdist)
 ifneq ($(strip $(UV)),)
-	@$(UV_RUN) -c 'import pytest'
+	@$(UV_RUN) -c 'import pytest, xdist'
 	@printf 'dev dependencies ready in uv'"'"'s cache; make test uses them automatically.\n'
 else
 	@$(PYTHON) -m pip install -r $(REPO_ROOT)/requirements-dev.txt
@@ -59,9 +68,14 @@ test: test-unit ## Run the generator unit tests (fast, no GTK needed)
 .PHONY: test-unit
 test-unit: ## Run the Python unit tests for the new-app generator
 ifneq ($(strip $(UV)),)
-	@$(UV_RUN) -m pytest
+	@$(UV_RUN) -m pytest $(PYTEST_PARALLEL) $(PYTEST_ARGS)
 else
-	@$(PYTHON) -m pytest
+	@if $(PYTHON) -c 'import xdist' 2>/dev/null; then \
+	  $(PYTHON) -m pytest $(PYTEST_PARALLEL) $(PYTEST_ARGS); \
+	else \
+	  printf 'pytest-xdist is not installed (make dev-deps), so the tests run one after the other.\n' >&2; \
+	  $(PYTHON) -m pytest $(PYTEST_ARGS); \
+	fi
 endif
 
 .PHONY: template-generate
