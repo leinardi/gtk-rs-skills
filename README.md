@@ -72,7 +72,8 @@ ln -s "$PWD/skills/gtk-rs-review" ~/.claude/skills/gtk-rs-review
 ### Other agents
 
 The skills follow the open Agent Skills layout (`SKILL.md` + resources). For agents that only read
-`AGENTS.md`, see [docs/AGENTS.md](docs/AGENTS.md) for a snippet that points them at the guide.
+`AGENTS.md`, see [docs/other-agents.md](docs/other-agents.md) for a snippet that points them at the
+guide.
 
 ## Scaffolding a new app
 
