@@ -36,8 +36,9 @@ build, run or pass validation.
 2. **The template always generates a working app.** After any change under
    `skills/gtk-rs-new-app/`, `make test` and `make template-check` pass: the generated project is
    `cargo fmt`/`clippy -D warnings` clean, builds with Meson and passes `meson test` (cargo test plus
-   desktop, metainfo and schema validation). The `template-check` CI job proves the same through
-   flatpak-builder on the GNOME 50 SDK.
+   desktop, metainfo and schema validation). In CI, the `template-clippy` job covers fmt and clippy
+   and the `template-check` job covers the build and tests, both through flatpak-builder on the
+   GNOME 50 SDK.
 3. **References agree with the template and with each other.** The template is the canonical
    setup (config via `option_env!`, resource prefix = `resource-base-path`, schema id and path
    derived from the app id, schema compiled in the build dir, `cargo_vars` env). A reference that
@@ -97,8 +98,7 @@ Run before considering an edit done. `make check` applies to every row.
 
 [ai-code-review](https://github.com/leinardi/ai-code-review) reviews every pull request with Claude
 (`.github/workflows/ai-review.yaml`, settings in `.ai-code-review.yaml`; the versions on `main`
-count). The App `leinardi-ai-review-public` posts the results. It replaces CodeRabbit: do not comment
-`@coderabbitai` any more.
+count). The App `leinardi-ai-review-public` posts the results.
 
 - **It starts by itself** when a pull request is opened, marked ready or pushed to. Comment `/review`,
   with nothing else in the comment, to get a review again or after a failed one. Every review uses the
