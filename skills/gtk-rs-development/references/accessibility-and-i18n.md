@@ -3,7 +3,7 @@
 Read this when making widgets usable with a screen reader or keyboard, or when adding, extracting or formatting
 translatable text (gettext-rs, Blueprint `_()`, `po/`).
 
-Target: GTK 4.22 (`gtk` 0.11), libadwaita 1.9 (`adw` 0.9 with `v1_9` and `gtk_v4_22`), gettext-rs 0.8 with the
+Target: GTK 4.24 (`gtk` 0.11), libadwaita 1.10 (`adw` 0.9 with `v1_10` and `gtk_v4_24`), gettext-rs 0.9 with the
 `gettext-system` feature. File paths match the scaffold (`data/resources/ui/*.blp`, `src/*.rs`, `po/`).
 
 ## Contents
@@ -34,7 +34,7 @@ keyboard reachability. fractal is the most thorough exemplar in the corpus.
 
 Feature note: in libadwaita-rs 0.9.2, adw widgets only implement `gtk::Accessible` when an adw `gtk_v4_*` feature
 of at least `gtk_v4_10` is enabled. Without it, `update_property` and the other calls below don't exist on adw
-types. The scaffold enables `gtk_v4_22`.
+types. The scaffold enables `gtk_v4_24`.
 
 ### Roles for custom widgets
 
@@ -193,12 +193,12 @@ fn init_i18n() {
 ```
 
 ```toml
-gettext-rs = { version = "0.8", features = ["gettext-system"] }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 ```
 
 Why:
 
-- `setlocale` is `unsafe` in gettext-rs 0.8 because it mutates process-global state that other threads may be
+- `setlocale` is `unsafe` since gettext-rs 0.8 because it mutates process-global state that other threads may be
   reading. Calling it first thing in `main` is sound. The scaffold denies `unsafe_code` crate-wide and allows it
   only here, with the SAFETY comment.
 - `textdomain` sets the default domain that GtkBuilder uses for Blueprint `_()` strings, so it must run before
@@ -399,7 +399,7 @@ let size = glib::format_size(bytes); // "4.2 MB" with the locale's decimal separ
   symmetric values.
 - Don't build sentences by placing labels side by side. RTL reverses the order, and the result is nonsense.
 - Test with an RTL locale (`LANGUAGE=ar`, `he`) when a translation exists, or force direction with
-  `GTK_DEBUG=invert-text-dir` (listed by `GTK_DEBUG=help` in GTK 4.22).
+  `GTK_DEBUG=invert-text-dir` (listed by `GTK_DEBUG=help` in GTK 4.24).
 
 ## Pitfalls
 

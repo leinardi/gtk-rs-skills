@@ -194,7 +194,7 @@ buffer.remove_tag(&tag, &buffer.start_iter(), &buffer.end_iter());
 - `max-undo-levels` bounds memory (0 = unlimited). `can-undo` / `can-redo` drive the sensitivity
   of window-level undo actions.
 
-**Dirty state is not the buffer's `modified` flag.** In GTK 4.22 the flag resets to "unmodified"
+**Dirty state is not the buffer's `modified` flag.** In GTK 4.24 the flag resets to "unmodified"
 when undo returns to the savepoint, but also when undoing *past* it, and when typing merged into
 one step across it. `set_modified(false)` always marks the *current* state. Compare the content
 with what the last successful save wrote instead (`document-apps.md` §1, §3).
@@ -446,9 +446,9 @@ Plain `TextView` is right for notes, chat composers, comments and forms. Switch 
 - good performance on very large files.
 
 ```toml
-# sourceview5 0.11 pairs with gtk4 0.11. GNOME 50 ships GtkSourceView 5.20; v5_18 is the newest
-# feature it satisfies (there is no v5_20 feature).
-sourceview5 = { version = "0.11", features = ["v5_18"] }
+# sourceview5 0.11 pairs with gtk4 0.11. GNOME 51 ships GtkSourceView 5.22. On GNOME 50
+# (5.20) use v5_18: there is no v5_20 feature.
+sourceview5 = { version = "0.11", features = ["v5_22"] }
 ```
 
 ```rust
@@ -496,11 +496,11 @@ fn search(buffer: &sourceview5::Buffer, pattern: &str) -> sourceview5::SearchCon
   `GtkSource.View` is built, so the types are registered.
 - `sourceview5::Buffer` is a `gtk::TextBuffer`. Everything in §1–§7 still applies, including
   "don't trust `modified`".
-- Flatpak: the GNOME runtime already ships GtkSourceView 5 (5.20 in GNOME 50), so no extra
+- Flatpak: the GNOME runtime already ships GtkSourceView 5 (5.22 in GNOME 51), so no extra
   module is needed. Host builds need the `gtksourceview-5` development package (and a
   `dependency('gtksourceview-5')` in Meson).
-- The snippets here type-check against the GNOME 50 SDK's `gtksourceview-5` (5.20) with
-  sourceview5 0.11.2; behaviour was not run on a host build (verify in your app).
+- The snippets here type-check against the GNOME 51 SDK's `gtksourceview-5` (5.22) with
+  sourceview5 0.11.3; behaviour was not run on a host build (verify in your app).
 
 ## Pitfalls
 

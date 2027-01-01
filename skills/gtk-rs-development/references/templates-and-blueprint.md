@@ -359,7 +359,7 @@ impl ObjectImpl for Timeline {
 | `string = "..."` | Inline. Starts with `<` → XML. With the `blueprint` feature, a string starting with a letter (`using Gtk 4.0;`) is compiled as Blueprint. |
 
 ```toml
-gtk = { package = "gtk4", version = "0.11", features = ["gnome_50", "blueprint"] }
+gtk = { package = "gtk4", version = "0.11", features = ["gnome_50", "v4_24", "blueprint"] }
 ```
 
 The `blueprint` feature suits cargo-only prototypes, examples and tests. For a GNOME app built with Meson and

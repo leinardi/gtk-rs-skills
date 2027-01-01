@@ -42,7 +42,7 @@ Then initialise git (`git init`, first commit) only if the user wants it.
 ## 3. What you get
 
 ```
-Cargo.toml              gtk4 0.11 (gnome_50) + libadwaita 0.9 (v1_9, gtk_v4_22), lints, profiles
+Cargo.toml              gtk4 0.11 (gnome_50, v4_24) + libadwaita 0.9 (v1_10, gtk_v4_24), lints, profiles
 meson.build             profile option → .Devel app id + version suffix; post_install
 meson.options
 src/meson.build         cargo custom_target, cargo-clippy run_target, cargo test, devenv
@@ -55,7 +55,7 @@ data/resources/         gresource xml (prefix = base path), style.css, bundled m
 data/*.in(.in)          desktop, metainfo, gschema (id and path = app id) + validation tests
 data/icons/             app, Devel and symbolic icons (placeholders)
 po/                     POTFILES.in, LINGUAS, gettext setup
-build-aux/              Devel Flatpak manifest (GNOME 50), dist-vendor.sh for offline release tarballs
+build-aux/              Devel Flatpak manifest (GNOME 51), dist-vendor.sh for offline release tarballs
 .github/workflows/ci.yml  rustfmt, Flatpak build + tests, clippy inside the SDK
 ```
 
@@ -71,14 +71,14 @@ meson test -C _build                    # cargo test + desktop/metainfo/schema v
 
 Or with Flatpak: `flatpak-builder --user --install --force-clean _flatpak build-aux/<app-id>.Devel.json`.
 
-Host requirements for Meson builds: Rust ≥ 1.92, GTK ≥ 4.22, libadwaita ≥ 1.9, `blueprint-compiler`,
+Host requirements for Meson builds: Rust ≥ 1.92, GTK ≥ 4.24, libadwaita ≥ 1.10, `blueprint-compiler`,
 `desktop-file-utils`, `appstream`. On Ubuntu/Debian: `sudo apt install libgtk-4-dev libadwaita-1-dev
 blueprint-compiler desktop-file-utils appstream meson`; on Fedora: `sudo dnf install gtk4-devel libadwaita-devel
 blueprint-compiler desktop-file-utils appstream meson`. If the host libraries are older, either build with Flatpak or
 lower the scaffold's required versions: the features in `Cargo.toml`, the `dependency()` checks in `meson.build`
-and the manifest's `runtime-version` together (e.g. `gnome_48` / `v1_7` for GNOME 48). That is below the tested
+and the manifest's `runtime-version` together (e.g. `gnome_50` / `v1_9` / `gtk_v4_22` for GNOME 50). That is below the tested
 baseline, so check every API the app uses against the lower features (`cargo clippy`), and tell the user the
-template was only tested on GNOME 50 (`packaging-and-ci.md`, "Tested vs required versions").
+template was only tested on GNOME 51 (`packaging-and-ci.md`, "Tested vs required versions").
 
 Verify the result builds before handing it over; if you cannot build (missing system libraries), say so explicitly
 and give the user the install command.

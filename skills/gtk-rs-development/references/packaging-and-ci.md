@@ -14,7 +14,7 @@ The template's `build-aux/<APP_ID>.Devel.json`:
 {
     "id": "com.example.MyApp.Devel",
     "runtime": "org.gnome.Platform",
-    "runtime-version": "50",
+    "runtime-version": "51",
     "sdk": "org.gnome.Sdk",
     "sdk-extensions": ["org.freedesktop.Sdk.Extension.rust-stable"],
     "command": "my-app",
@@ -46,7 +46,7 @@ flatpak run com.example.MyApp.Devel
 
 Why:
 
-- **runtime-version** pins the GNOME release your crate features target (`gnome_50` ↔ `"50"`, see
+- **runtime-version** pins the GNOME release your crate features target (`gnome_50` + `v4_24` ↔ `"51"`, see
   `project-layout-and-build.md`). Projects hosted on GNOME GitLab often use `"master"` with the nightly repo
   for Devel builds; then you also need a job that builds against the stable number before releasing (fractal
   `.gitlab-ci/build.yml`), because Flathub builds against stable.
@@ -86,7 +86,7 @@ Start from the four baseline permissions and add only what a feature needs, with
 | `--filesystem=xdg-music:ro` etc. | app manages a library in a known dir | prefer portals for user-picked files |
 | `--talk-name=org.freedesktop.secrets` | libsecret/oo7 without the portal | Authenticator |
 | `--talk-name=org.gtk.vfs.*` `--filesystem=xdg-run/gvfsd` | browsing GVfs mounts (smb, mtp) |  |
-| `--filesystem=host`, `--device=all` | backup tools, system monitors | expect Flathub review questions |
+| `--filesystem=host`, `--device=all` | backup tools, system monitors | expect Flathub review questions. Don't add `home` next to `host` (linter error `finish-args-redundant-home-and-host`) or other `--device=` entries next to `all` (warning) |
 
 Not needed thanks to portals: file open/save (`gtk::FileDialog`), opening URIs (`gtk::UriLauncher`),
 notifications (`gio::Notification`), background/autostart, screenshots and camera (ashpd). Avoid
@@ -194,21 +194,21 @@ jobs:
   rustfmt:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup component add rustfmt
       - run: cargo fmt --all -- --check
 
   flatpak:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       # --install-deps-from updates the runtimes the image ships, and on overlayfs that update can fail
       # with "Invalid cross-device link" (a rename of a directory of an image layer). An anonymous
       # volume on /var/lib/flatpak, which Docker fills from the image, keeps the installation off the
       # overlay.
       options: --privileged --volume /var/lib/flatpak
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: my-app.flatpak
@@ -218,14 +218,14 @@ jobs:
   clippy:
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       # --install-deps-from updates the runtimes the image ships, and on overlayfs that update can fail
       # with "Invalid cross-device link" (a rename of a directory of an image layer). An anonymous
       # volume on /var/lib/flatpak, which Docker fills from the image, keeps the installation off the
       # overlay.
       options: --privileged --volume /var/lib/flatpak
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # No --user: in this container the flathub remote and the SDK are system-wide, and a
       # per-user flatpak-builder finds no remote to install from.
       - run: |
@@ -239,7 +239,7 @@ jobs:
 
 - The action is `flatpak/flatpak-github-actions/flatpak-builder@v6`; the `flathub-infra/flatpak-github-actions`
   fork was archived in 2025. The container images moved to `ghcr.io/flathub-infra/flatpak-github-actions:<runtime>`
-  (`gnome-49`, `gnome-50`, …) and only preconfigure the flathub/gnome-nightly remotes.
+  (`gnome-50`, `gnome-51`, …) and only preconfigure the flathub/gnome-nightly remotes.
 - The action's own `run-tests` input enables network and X11 under `xvfb-run` for the test step, which is
   the easiest way to run `#[gtk::test]` tests in CI.
 - **Why clippy runs in the SDK**: runner images ship older GTK/libadwaita than your features need, so
@@ -289,6 +289,7 @@ report from clippy, headless Rust tests under mutter).
 | typos | `typos` | `.typos.toml` | exclude `po/*`, `LICENSES/`; whitelist domain words (fractal, Shortwave) |
 | REUSE | `reuse lint` | `REUSE.toml` + `LICENSES/` | per-file license metadata (amberol, fractal, warp) |
 | Blueprint format | `blueprint-compiler format data/resources/ui/*.blp` | none | non-zero exit when unformatted; `--fix` rewrites |
+| Blueprint lint | `blueprint-compiler lint data/resources/ui/` | none | accessibility and best-practice rules; blueprint-compiler ≥ 0.20 |
 | Meson format | `meson format -q -r` | optional `meson.format` | `-q` is check-only, `-i` rewrites; Meson ≥ 1.5 |
 | desktop/metainfo/schema | `meson test -C _build --suite lint` | in `data/meson.build` | already in the template |
 | Flathub lint | `flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest <file>` | exceptions JSON | also `repo` mode on the built repo |
@@ -320,11 +321,11 @@ Keep two things apart, and write both down in the README:
 - **Tested:** what CI builds and runs on, which is the Flatpak `runtime-version` (and the SDK that clippy runs
   in, §5). Nothing older is exercised.
 - **Required:** the oldest versions the project claims to build against. Three places state it, and they must
-  agree: the Cargo version features (`gnome_50`, `v1_9`), the Meson `dependency(…, version: '>= …')` checks, and
+  agree: the Cargo version features (`gnome_50` + `v4_24`, `v1_10`), the Meson `dependency(…, version: '>= …')` checks, and
   the runtime. A feature above the Meson minimum compiles against APIs the minimum lacks; a Meson minimum above the
   feature turns away distributions that would work.
 
-The scaffold ships with required = tested = GNOME 50. Lowering the required versions (for a distribution with an
+The scaffold ships with required = tested = GNOME 51. Lowering the required versions (for a distribution with an
 older GTK) means lowering all three together and adding a CI job on that older runtime, since otherwise the claim
 is untested. When working on an existing project, its required versions are the constraint: don't raise them as
 a side effect of a change (`deprecated-apis.md`, "Projects on older versions").
@@ -349,6 +350,11 @@ a side effect of a change (`deprecated-apis.md`, "Projects on older versions").
   `test-args` placed on the module itself → move it into `build-options`.
 - About dialog shows no release notes → version passed to `from_appdata` has no matching `<release>` →
   strip build suffixes and add the release entry.
+- `flatpak-builder-lint` reports `desktop-file-exec-not-found` → the first word of the desktop file's `Exec` is not
+  an executable in `/app` (runtime commands such as `env`, `sh` or `gapplication` are rejected) → point `Exec` at the
+  app's binary and set variables with `--env=` in `finish-args`.
+- Flatpak warns that the runtime is end-of-life (GNOME 48 and 49 both ended in 2026) → move the runtime, features
+  and Meson minimums together (section 8).
 - Flathub review asks to drop permissions → broad `--filesystem` → use portals.
 
 ## See also

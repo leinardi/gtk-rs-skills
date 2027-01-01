@@ -212,6 +212,10 @@ klass.add_shortcut(&gtk::Shortcut::with_arguments(
   set_accels_for_action so that they don't override typing").
 - Accelerator strings use GTK syntax: `<Control>`, `<Shift>`, `<Alt>`, `<Primary>`; key names as in
   `gdk::Key` (`comma`, `question`, `F10`, `Page_Down`).
+- `KeyvalTrigger` matches one key, so `<Control>plus` misses the keypad's plus. Since GTK 4.24,
+  `gtk::ShortcutTrigger::create_with_aliases(Key::plus, ModifierType::CONTROL_MASK)` also matches the key's
+  aliases (`KP_Add`), and `gtk::ShortcutTrigger::create_for_menu()` matches the context-menu keys (Menu,
+  Shift+F10). On older GTK list the keys yourself.
 - Blueprint equivalent of a widget-scoped shortcut (fractal `session_view/mod.blp`):
 
 ```blp

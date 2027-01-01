@@ -221,5 +221,5 @@ See `templates-and-blueprint.md`.
 - `gio::Settings::set_*` returns `Result<(), glib::BoolError>` (the key may be non-writable); do not silently drop it in
   code paths where it matters.
 - `gtk::Builder::object::<T>("id")` returns `Option<T>`; prefer templates over `Builder` lookups in new code.
-- With gettext-rs 0.8, `setlocale` is `unsafe`; with 0.7 it was safe.
+- Since gettext-rs 0.8, `setlocale` is `unsafe`; with 0.7 it was safe.
 - `std::env::set_var` is `unsafe` in edition 2024 (some apps set `GSK_RENDERER` before GTK init this way).

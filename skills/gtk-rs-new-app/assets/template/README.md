@@ -17,7 +17,7 @@ flatpak run {{APP_ID}}.Devel
 
 ### Meson
 
-Requires Rust >= 1.92, GTK >= 4.22, libadwaita >= 1.9 and blueprint-compiler.
+Requires Rust >= 1.92, GTK >= 4.24, libadwaita >= 1.10 and blueprint-compiler.
 
 ```sh
 meson setup _build -Dprofile=development

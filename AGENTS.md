@@ -25,7 +25,7 @@ build, run or pass validation.
 ## The rules
 
 1. **Every code claim is checked against the pinned versions.** The tested baseline is gtk4 0.11 /
-   libadwaita 0.9 / glib 0.22 (GTK 4.22, libadwaita 1.9, GNOME 50), stated in
+   libadwaita 0.9 / glib 0.22 (GTK 4.24, libadwaita 1.10, GNOME 51), stated in
    `skills/gtk-rs-development/SKILL.md`; the scaffold requires it, and guidance for older projects
    says to verify against their own versions instead. A Rust snippet must `cargo check` (and pass
    clippy pedantic for code a reader would copy) against those crates; a Blueprint snippet must
@@ -38,7 +38,7 @@ build, run or pass validation.
    `cargo fmt`/`clippy -D warnings` clean, builds with Meson and passes `meson test` (cargo test plus
    desktop, metainfo and schema validation). In CI, the `template-clippy` job covers fmt and clippy
    and the `template-check` job covers the build and tests, both through flatpak-builder on the
-   GNOME 50 SDK.
+   GNOME 51 SDK.
 3. **References agree with the template and with each other.** The template is the canonical
    setup (config via `option_env!`, resource prefix = `resource-base-path`, schema id and path
    derived from the app id, schema compiled in the build dir, `cargo_vars` env). A reference that
@@ -73,8 +73,8 @@ make help             # every target
 make pre-commit-install
 make check            # pre-commit on every file
 make test             # unit tests, in parallel, no GTK needed (PYTEST_ARGS="<file> -x" for some)
-make template-check   # generate + fmt + clippy + meson build/test (needs GTK 4.22, libadwaita 1.9, blueprint-compiler)
-make template-flatpak # generate + flatpak-builder (GNOME 50 SDK)
+make template-check   # generate + fmt + clippy + meson build/test (needs GTK 4.24, libadwaita 1.10, blueprint-compiler)
+make template-flatpak # generate + flatpak-builder (GNOME 51 SDK)
 ```
 
 Verifying snippets: copy the generated app (`make template-generate`, then work in a copy of
