@@ -7,4 +7,4 @@
 # Install with: make dev-deps
 pytest==9.2.0
 # Runs the tests in parallel. make test does without it as well.
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
