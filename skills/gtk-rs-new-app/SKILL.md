@@ -76,7 +76,7 @@ Host requirements for Meson builds: Rust ≥ 1.92, GTK ≥ 4.24, libadwaita ≥ 
 blueprint-compiler desktop-file-utils appstream meson`; on Fedora: `sudo dnf install gtk4-devel libadwaita-devel
 blueprint-compiler desktop-file-utils appstream meson`. If the host libraries are older, either build with Flatpak or
 lower the scaffold's required versions: the features in `Cargo.toml`, the `dependency()` checks in `meson.build`
-and the manifest's `runtime-version` together (e.g. `gnome_50` / `v1_9` / `gtk_v4_22` for GNOME 50). That is below the tested
+and the manifest's `runtime-version` together (e.g. for GNOME 50: `gnome_50` without `v4_24`, `v1_9`, `gtk_v4_22`). That is below the tested
 baseline, so check every API the app uses against the lower features (`cargo clippy`), and tell the user the
 template was only tested on GNOME 51 (`packaging-and-ci.md`, "Tested vs required versions").
 
