@@ -7,7 +7,7 @@ listed on [gtk-rs.org](https://gtk-rs.org/) (Fractal, Amberol, Authenticator, Sh
 Backup, Warp, Fragments, Identity, Video Trimmer, Mission Center, Podcasts, Helvum, Icon Library,
 Contrast, Solanum).
 
-Tested against **gtk4 0.11 / libadwaita 0.9 / glib 0.22** (GTK 4.22, libadwaita 1.9, GNOME 50),
+Tested against **gtk4 0.11 / libadwaita 0.9 / glib 0.22** (GTK 4.24, libadwaita 1.10, GNOME 51),
 Rust edition 2024, Blueprint, Meson and Flatpak. New apps from the template require that baseline;
 in existing projects on older versions, the skills tell the agent to keep the project's versions
 and verify each API against them rather than upgrade unasked.

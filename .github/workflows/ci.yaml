@@ -118,7 +118,7 @@ jobs:
         id: changes
         uses: leinardi/gh-composite-actions/ci-changes@1c38d6a64dcdb4b0063f6cb3ced9721ed9022541 # v1.6.1
 
-  # Generates an app from the template, then builds it with flatpak-builder on the GNOME 50 SDK and
+  # Generates an app from the template, then builds it with flatpak-builder on the GNOME 51 SDK and
   # runs its Meson tests (cargo test, desktop, metainfo and schema validation). The runner's own GTK
   # is older than the template targets, hence the SDK container.
   template-check:
@@ -127,7 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       # --install-deps-from updates the runtimes the image ships, and on overlayfs that update can fail
       # with "Invalid cross-device link" (a rename of a directory of an image layer). An anonymous
       # volume on /var/lib/flatpak, which Docker fills from the image, keeps the installation off the
@@ -154,7 +154,7 @@ jobs:
           cache-key: template-check-${{ hashFiles('skills/gtk-rs-new-app/assets/template/**') }}
           upload-artifact: false
 
-  # cargo fmt and clippy on the generated app, in the GNOME 50 SDK. Its own build, independent of
+  # cargo fmt and clippy on the generated app, in the GNOME 51 SDK. Its own build, independent of
   # template-check's, so it runs in parallel with it rather than after it.
   template-clippy:
     needs: changes
@@ -162,7 +162,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-50
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       # --install-deps-from updates the runtimes the image ships, and on overlayfs that update can fail
       # with "Invalid cross-device link" (a rename of a directory of an image layer). An anonymous
       # volume on /var/lib/flatpak, which Docker fills from the image, keeps the installation off the

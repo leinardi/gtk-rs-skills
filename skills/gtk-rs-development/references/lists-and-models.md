@@ -288,13 +288,13 @@ self.device_list.set_placeholder(Some(&adw::ActionRow::builder().title(gettext("
 
 - Rows are created per item and destroyed on removal, never recycled, so bindings made in the row's constructor
   need no unbind (Shortwave `src/ui/device_dialog.rs`, Authenticator `widgets/providers/dialog.rs`).
-- With libadwaita 1.8+ (`adw` feature `v1_8`; the scaffold enables `v1_9`), `adw::PreferencesGroup` can bind
+- With libadwaita 1.8+ (`adw` feature `v1_8`; the scaffold enables `v1_10`), `adw::PreferencesGroup` can bind
   a model itself, without an inner `ListBox`: `group.bind_model(Some(&devices), |obj| ...)`, from
   `PreferencesGroupExt`. Use it in preference pages; the group adds the boxed-list styling.
 - `ListBox` filters and sorts with `set_filter_func`/`set_sort_func`, but with a model, filter the model
   (`FilterListModel`) instead; the functions don't apply to bound models.
 - Past a few hundred rows, or when rows are expensive, switch to `ListView`. Its usual styles are
-  `navigation-sidebar` and `rich-list`. `boxed-list` doesn't style a `ListView`: libadwaita 1.9's stylesheet only
+  `navigation-sidebar` and `rich-list`. `boxed-list` doesn't style a `ListView`: libadwaita 1.10's stylesheet only
   matches `list.boxed-list` (the `ListBox` node), not `listview`.
 
 ## 7. Custom `ListModel`

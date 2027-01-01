@@ -20,9 +20,9 @@ make template-check   # generate an app from the template, lint it, build and te
 `make help` lists every target. `make check` only sees files git already knows about, so run
 `git add -N` on a new file before it.
 
-`make template-check` needs Rust ≥ 1.92, GTK ≥ 4.22, libadwaita ≥ 1.9, `blueprint-compiler`,
-`meson`, `desktop-file-utils` and `appstream` on the host (Ubuntu 26.04 / Fedora 44 or newer). Without
-them, use `make template-flatpak` (needs `flatpak-builder`; downloads the GNOME 50 SDK) or rely on
+`make template-check` needs Rust ≥ 1.92, GTK ≥ 4.24, libadwaita ≥ 1.10, `blueprint-compiler`,
+`meson`, `desktop-file-utils` and `appstream` on the host (Ubuntu 26.10 / Fedora 45 or newer). Without
+them, use `make template-flatpak` (needs `flatpak-builder`; downloads the GNOME 51 SDK) or rely on
 the `template-check` CI job.
 
 ## Changing guidance

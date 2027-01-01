@@ -30,7 +30,7 @@ A `Document` GObject owns the content and two separate notions that are easy to 
   the current content differs from it.** With a revision counter, "edit, then undo back" would stay
   dirty forever. With content identity it reads clean, as users expect.
 
-Don't use `gtk::TextBuffer::is_modified()` as the source of truth either. In GTK 4.22 its flag
+Don't use `gtk::TextBuffer::is_modified()` as the source of truth either. In GTK 4.24 its flag
 resets to "unmodified" when undo reaches the savepoint, but it also reads unmodified after undoing
 *past* the savepoint, and when typing merged into one undo step across it. `set_modified(false)`
 always marks the *current* state, which is wrong when a save raced an edit (§3).
@@ -679,7 +679,7 @@ window's save or discard, then `close()` on the windows that approved.
   ```
 
 - **Session end.** `gtk::Application` emits `query-end` (`connect_query_end`) when the session is
-  about to end; inhibiting there gives the app time to flush state. In GTK 4.22 the
+  about to end; inhibiting there gives the app time to flush state. Since GTK 4.22 the
   `register-session` property is deprecated and ignored: GTK always registers with the session
   manager.
 

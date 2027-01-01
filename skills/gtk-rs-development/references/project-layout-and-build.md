@@ -48,9 +48,9 @@ rust-version = "1.92"
 publish = false
 
 [dependencies]
-gtk = { package = "gtk4", version = "0.11", features = ["gnome_50"] }
-adw = { package = "libadwaita", version = "0.9", features = ["v1_9", "gtk_v4_22"] }
-gettext-rs = { version = "0.8", features = ["gettext-system"] }
+gtk = { package = "gtk4", version = "0.11", features = ["gnome_50", "v4_24"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_10", "gtk_v4_24"] }
+gettext-rs = { version = "0.9", features = ["gettext-system"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
@@ -82,22 +82,22 @@ series gives "two different versions of crate glib" type errors).
 | Crate | Features | Meaning |
 | --- | --- | --- |
 | gtk4 0.11 | `v4_2` … `v4_24` | GTK API added in 4.x (cumulative) |
-| gtk4 0.11 | `gnome_42` … `gnome_50` | Matches a GNOME SDK: `gnome_50` = `v4_22` + `gio/v2_88` (+ pango etc.) |
-| libadwaita 0.9 | `v1_1` … `v1_9` | libadwaita API added in 1.x |
+| gtk4 0.11 | `gnome_42` … `gnome_50` | Matches a GNOME SDK: `gnome_50` = `v4_22` + `gio/v2_88` (+ pango etc.). gtk4 0.11 has no `gnome_51`: use `gnome_50` + `v4_24` |
+| libadwaita 0.9 | `v1_1` … `v1_10` | libadwaita API added in 1.x |
 | libadwaita 0.9 | `gtk_v4_2` … `gtk_v4_24` | Forwards a GTK level to adw's own gtk dependency |
 
 The adw `gtk_v4_*` feature is easy to forget and matters: from `gtk_v4_10` up, adw widget wrappers implement
 `gtk::Accessible` (the wrapper in `libadwaita/src/auto/*` is cfg-gated on it). Without it, a11y methods on adw
 widgets are missing and upcasts to `gtk::Accessible` fail to compile. Set it to the same GTK level as gtk's
-feature (`gtk_v4_22` with `gnome_50`).
+feature (`gtk_v4_24` with `v4_24`).
 
 Three things must agree; the template comments all three places:
 
-| Where | GNOME 50 values |
+| Where | GNOME 51 values |
 | --- | --- |
-| `Cargo.toml` features | `gnome_50`, `v1_9`, `gtk_v4_22` |
-| `meson.build` checks | `dependency('gtk4', version: '>= 4.22')`, `dependency('libadwaita-1', version: '>= 1.9')`, `dependency('glib-2.0', version: '>= 2.88')` |
-| Flatpak manifest | `"runtime-version": "50"` |
+| `Cargo.toml` features | `gnome_50` + `v4_24`, `v1_10`, `gtk_v4_24` |
+| `meson.build` checks | `dependency('gtk4', version: '>= 4.24')`, `dependency('libadwaita-1', version: '>= 1.10')`, `dependency('glib-2.0', version: '>= 2.88')` |
+| Flatpak manifest | `"runtime-version": "51"` |
 
 A feature above the library you run against compiles and then fails at link or load time with missing
 symbols, so never raise a feature without raising the runtime. Meson's `dependency()` calls are presence and
@@ -449,7 +449,7 @@ through the templated schema id *and* path.
 - Styles, private icons or the shortcuts dialog work in release but not in Devel → `resource-base-path` not
   set, so it was derived from the `.Devel` id → set it to the gresource prefix.
 - `gtk::Accessible` methods missing on adw widgets, or `IsA<gtk::Accessible>` not satisfied → libadwaita
-  built without a `gtk_v4_*` feature ≥ `gtk_v4_10` → add `gtk_v4_22` (matching gtk's feature).
+  built without a `gtk_v4_*` feature ≥ `gtk_v4_10` → add `gtk_v4_24` (matching gtk's feature).
 - Undefined symbol / "could not find symbol" at startup → crate feature newer than the runtime → lower the
   feature or raise `runtime-version` and the Meson `dependency()` minimum together.
 - Intermittent "Failed to locate 'window.ui'" from `glib-compile-resources` → Blueprint target with

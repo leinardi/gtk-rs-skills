@@ -3,7 +3,7 @@
 Read this when styling widgets, writing `style.css`, drawing a custom widget with `snapshot`, implementing a
 paintable or layout, or animating anything.
 
-Target: GTK 4.22 (`gtk` 0.11, `gnome_50` feature), libadwaita 1.9 (`adw` 0.9, `v1_9`). The GTK version is noted
+Target: GTK 4.24 (`gtk` 0.11, `gnome_50` + `v4_24`), libadwaita 1.10 (`adw` 0.9, `v1_10`). The GTK version is noted
 where an API is newer than 4.10.
 
 ## Contents
@@ -366,6 +366,8 @@ obj.add_tick_callback(|widget, clock| {
 Use `add_tick_callback` for continuous, open-ended motion (a live graph scrolling, a game loop). It does not
 check `gtk-enable-animations` for you, so if the motion is decorative, check
 `gtk::Settings::default().is_some_and(|s| s.is_gtk_enable_animations())` and show a static frame when it's off.
+For large movement also check `settings.gtk_interface_reduced_motion() == gtk::ReducedMotion::Reduce` (GTK 4.22),
+the system's reduced-motion preference, which is a separate setting.
 Keep the returned `TickCallbackId` and call `.remove()` when stopping. Always derive motion from
 `frame_time()`, not from a per-frame increment, so speed doesn't depend on the refresh rate.
 

@@ -3,7 +3,7 @@
 Read this when building or reviewing the visible structure of a libadwaita app: the window skeleton, adaptive
 layouts, dialogs, preferences, toasts, empty and loading states, and style management.
 
-Target: libadwaita 1.9 through the `adw` crate 0.9 (`features = ["v1_9", "gtk_v4_22"]` in the scaffold). The
+Target: libadwaita 1.10 through the `adw` crate 0.9 (`features = ["v1_10", "gtk_v4_24"]` in the scaffold). The
 minimum libadwaita version is noted next to each widget that is newer than 1.4. Each `v1_x` Cargo feature turns on
 that version and everything before it.
 
@@ -24,7 +24,7 @@ that version and everything before it.
 ## Crate features
 
 ```toml
-adw = { package = "libadwaita", version = "0.9", features = ["v1_9", "gtk_v4_22"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_10", "gtk_v4_24"] }
 ```
 
 - `v1_x` gates libadwaita API by version: `adw::Dialog`/`AlertDialog`/`AboutDialog`/`PreferencesDialog` need
@@ -33,6 +33,10 @@ adw = { package = "libadwaita", version = "0.9", features = ["v1_9", "gtk_v4_22"
   `gtk_v4_10` (or a later `gtk_v4_*`) is enabled. Without it, `update_property`, `announce` and upcasts to
   `gtk::Accessible` are missing on adw widgets, and the compiler errors are confusing. Match it to the GTK
   version of your runtime, as the scaffold does.
+- libadwaita 0.9.2 was generated before libadwaita 1.10 was final, so `v1_10` is incomplete. `adw::CssClassBinding`
+  exists but nothing creates one (`adw_bind_property_to_css_class` is not bound): toggle the class in a
+  `connect_*_notify` handler. `SidebarItem:prefix` and `SidebarSection:suffix` have no methods: set them in
+  Blueprint or with `set_property("prefix", …)`.
 
 ## Window skeleton
 
@@ -151,6 +155,25 @@ are reused inside dialogs can instead expose their own `compact` property and le
 | Persistent sheet that peeks from the bottom (mini player) | `Adw.BottomSheet` | 1.6 |
 | Completely different layouts per size | `Adw.MultiLayoutView` + `Adw.Layout`/`Adw.LayoutSlot` | 1.6 |
 | Sectioned sidebar with built-in selection, or sidebar driven by a ViewStack | `Adw.Sidebar` / `Adw.ViewSwitcherSidebar` | 1.9 |
+
+`Adw.Sidebar` and `Adw.ViewSwitcherSidebar` take a `prefix` and a `suffix` widget since 1.10, so a footer button
+needs no extra box. The suffix follows the items; `vexpand` with `valign: end` moves it to the bottom:
+
+```blp
+Adw.Sidebar sidebar {
+  Adw.SidebarSection {
+    title: _("Lists");
+
+    Adw.SidebarItem { title: _("Inbox"); }
+  }
+
+  suffix: Gtk.Button {
+    label: _("Manage Accounts…");
+    vexpand: true;
+    valign: end;
+  };
+}
+```
 
 ```blp
 Adw.NavigationSplitView split_view {
@@ -324,6 +347,22 @@ settings.bind("units", &*self.units_row, "selected").build(); // needs a uint/en
   `EntryRow` (1.2) for short text (`apply` signal with `show-apply-button`), `PasswordEntryRow` (1.2),
   `ActionRow` for navigation or custom suffixes, `ExpanderRow` for grouped details, `ButtonRow` (1.6) for
   standalone actions inside a boxed list.
+- To offer every value of a `glib::Enum` in a `ComboRow`, use `gtk::EnumList` (GTK 4.24) as the model. Its items
+  carry the value, name and nick, none of them translated, so map the value to a label:
+
+  ```rust
+  row.set_expression(Some(gtk::ClosureExpression::new::<String>(
+      &[] as &[gtk::Expression],
+      glib::closure!(|item: gtk::EnumListItem| match item.value() {
+          1 => gettext("Imperial"),
+          _ => gettext("Metric"),
+      }),
+  )));
+  row.set_model(Some(&gtk::EnumList::new(Units::static_type())));
+  // Reading it back:
+  let value = row.selected_item().and_downcast::<gtk::EnumListItem>().map(|item| item.value());
+  ```
+
 - Changes apply immediately. GNOME preferences have no OK/Apply buttons.
 - Subpages: `dialog.push_subpage(&navigation_page)`. `PreferencesDialog` has its own `add_toast`.
 - `PreferencesGroup::bind_model` (1.8) binds a list model directly. `adw::PreferencesWindow` is deprecated (1.6).
@@ -390,7 +429,7 @@ Adw.ToggleGroup view_mode {
 
 - `Adw.ToggleGroup` (1.7) replaces linked `Gtk.ToggleButton`s. Read and watch `active-name` (bind it to a
   GSettings key or an enum property). Add `styles ["round"]` or `["flat"]` to vary the look (both are in the
-  libadwaita 1.9 stylesheet as `toggle-group.round` and `toggle-group.flat`).
+  libadwaita 1.10 stylesheet as `toggle-group.round` and `toggle-group.flat`).
 - `Adw.InlineViewSwitcher` (1.7) is a ToggleGroup bound to an `Adw.ViewStack`, for switching inside content.
 - `Adw.WrapBox` (1.7) flows children onto new lines, which is useful for tag chips and button rows that must fit
   at 360 px (fractal, pika-backup).
@@ -438,7 +477,7 @@ let handler = style.connect_dark_notify(clone!(#[weak(rename_to = this)] self, m
 ## Pitfalls
 
 - Compile error "no method `update_property`" or "`Accessible` is not implemented" on an adw widget → the adw
-  `gtk_v4_*` feature is missing → enable `gtk_v4_10` or later (the scaffold uses `gtk_v4_22`).
+  `gtk_v4_*` feature is missing → enable `gtk_v4_10` or later (the scaffold uses `gtk_v4_24`).
 - libadwaita warns about a missing minimum size, or the narrow layout never applies → no
   `width-request`/`height-request` on the window → set 360×294.
 - Collapsed split view keeps showing the sidebar after a click → `show-content` never set → call

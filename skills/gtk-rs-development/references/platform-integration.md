@@ -21,7 +21,7 @@ notifications, D-Bus services and activation, search providers, MPRIS, secrets, 
 - [Inhibiting suspend](#inhibiting-suspend)
 - [Data persistence](#data-persistence)
 
-Crate versions below are the current majors on crates.io as of October 2026: ashpd 0.13, zbus 6, oo7 0.6, gstreamer
+Crate versions below are the current majors on crates.io as of January 2027: ashpd 0.14, zbus 6, oo7 0.7, gstreamer
 0.25, mpris-server 0.11, search-provider 0.13, reqwest 0.13, soup3 0.9, async-channel 2. The Rust snippets were
 compile-checked against those releases with gtk4 0.11.5 and libadwaita 0.9.2.
 
@@ -29,12 +29,12 @@ compile-checked against those releases with gtk4 0.11.5 and libadwaita 0.9.2.
 
 | Crate | Runtime feature | Where you await it |
 | --- | --- | --- |
-| ashpd 0.13 | `async-io` | directly in `glib::spawn_future_local` (amberol, warp, Shortwave, pika-backup) |
-| ashpd 0.13 | `tokio` | inside the static tokio runtime via `spawn_tokio` (fractal, Authenticator) |
+| ashpd 0.14 | `async-io` | directly in `glib::spawn_future_local` (amberol, warp, Shortwave, pika-backup) |
+| ashpd 0.14 | `tokio` | inside the static tokio runtime via `spawn_tokio` (fractal, Authenticator) |
 | zbus 6 | default (`default-rt`, zbus's own helper thread) | directly on GLib |
 | zbus 6 | `tokio` | connection must be built while a tokio runtime is current |
 | mpris-server, search-provider (default features) | async-io via zbus | directly on GLib, `!Send` objects |
-| oo7 0.6 | `tokio` (default) or `async-std` (async-io underneath) | `tokio`: via `spawn_tokio` (Authenticator) |
+| oo7 0.7 | `tokio` (default) or `async-std` (async-io underneath) | `tokio`: via `spawn_tokio` (Authenticator) |
 | reqwest 0.13 | always tokio | via `spawn_tokio`, a tokio thread, or `async-compat` |
 
 Why: a future built for one runtime panics or hangs when polled by another. If the app has no other tokio dependency,
@@ -47,15 +47,17 @@ oo7's runtime feature is forwarded to ashpd (`tokio` enables `ashpd/tokio`, `asy
 ashpd refuses to build with both ("You can't enable both async-io & tokio features at once"). Pick one runtime for
 both crates: oo7 `tokio` with ashpd `tokio`, or oo7 `async-std` with ashpd `async-io`.
 
-ashpd 0.13, oo7 0.6 and search-provider 0.13 are built on zbus 5 (the apps pair them with `zbus = "5"`); mpris-server
-0.11 moved to zbus 6 (0.10 is the zbus 5 release). If you depend on zbus 6 directly as well, `cargo tree -d` will show
-two zbus copies whose types are not interchangeable; keep your own zbus code independent of those crates' types, or
-match their zbus major until they move.
+ashpd 0.14, oo7 0.7 and mpris-server 0.11 are built on zbus 6; their previous releases (ashpd 0.13, oo7 0.6,
+mpris-server 0.10) use zbus 5, so upgrade them together. search-provider 0.13 is still on zbus 5: next to the others,
+`cargo tree -d` shows two zbus copies whose types are not interchangeable, so keep your own zbus code independent of
+its types.
+
+oo7 0.7 needs Rust 1.95, above the scaffold's `rust-version` of 1.92: raise `rust-version` when you add it.
 
 ## Portals with ashpd
 
 ```toml
-ashpd = { version = "0.13", default-features = false, features = ["gtk4", "async-io", "background"] }
+ashpd = { version = "0.14", default-features = false, features = ["gtk4", "async-io", "background"] }
 ```
 
 ```rust
@@ -335,7 +337,7 @@ passed as a `file://` URL to a cached image.
 ## Secrets with oo7
 
 ```rust
-// oo7 = { version = "0.6", default-features = false, features = ["tokio", "native_crypto"] }
+// oo7 = { version = "0.7", default-features = false, features = ["tokio", "native_crypto"] }
 pub static KEYRING: OnceLock<oo7::Keyring> = OnceLock::new();
 
 fn attributes(account: &str) -> HashMap<&str, &str> {

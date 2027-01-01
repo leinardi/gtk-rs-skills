@@ -5,7 +5,7 @@ you are about to write an API from memory and are not sure it is still current. 
 0.x releases and much of the code on the internet (including older parts of the gtk-rs book prose)
 predates the current idioms.
 
-Baseline for "current" (the tested baseline): gtk4 0.11 / libadwaita 0.9 / glib 0.22, GTK 4.22, libadwaita 1.9.
+Baseline for "current" (the tested baseline): gtk4 0.11 / libadwaita 0.9 / glib 0.22, GTK 4.24, libadwaita 1.10.
 For a project pinned to older versions, see [Projects on older versions](#projects-on-older-versions).
 
 ## Contents
@@ -62,6 +62,7 @@ For a project pinned to older versions, see [Projects on older versions](#projec
 | `gtk::DrawingArea` + cairo for new custom widgets | `WidgetImpl::snapshot` with GSK nodes / `gsk::PathBuilder` | DrawingArea is still fine for quick cairo plots; snapshot is GPU-friendly. See `css-drawing-animation.md`. |
 | X11-specific code (`gdk4_x11`), positioning windows, global grabs | Wayland-first design: portals, actions with accelerators | The X11 backend is deprecated since GTK 4.18 (Broadway renderer since 4.20) and GNOME 49+ ships no X11 session. A Wayland client cannot place its own windows or grab global shortcuts. |
 | Manual `EventControllerKey` dispatch tables for app shortcuts | Actions + `set_accels_for_action`, `klass.add_binding_action`, `gtk::ShortcutController` | See `actions-and-shortcuts.md`. |
+| `EventControllerKey::forward` to send typing to an entry | `EditableExt::set_input_interceptor(Some(&widget))` | Deprecated since GTK 4.24 (crate feature `v4_24`). |
 | Synchronous `gio::File::load_contents(Cancellable::NONE)` on the main thread for user files | `load_contents_future`, `replace_contents_future`, or `gio::spawn_blocking` | Blocking I/O freezes the UI on slow or remote (GVfs) files. |
 | Callback-style `FileDialog::open(..., cb)` / `AlertDialog::choose(..., cb)` | The `*_future().await` variants | Linear code, easy cancellation handling. |
 
@@ -80,6 +81,7 @@ For a project pinned to older versions, see [Projects on older versions](#projec
 | A `gtk::Box` of linked `ToggleButton`s | `adw::ToggleGroup` | 1.7 |
 | `gtk::FlowBox` used only for wrapping chips | `adw::WrapBox` | 1.7 |
 | `.dim-label` style class | `.dimmed` | 1.7 |
+| `adw::EnumListModel`, `adw::EnumListItem` | `gtk::EnumList`, `gtk::EnumListItem` (GTK 4.24) | 1.10 |
 | `adw::StyleManager::set_color_scheme(ForceDark)` unconditionally | Follow the system; only offer an override if the user asks | — |
 
 ## CSS and styling
@@ -101,8 +103,8 @@ For a project pinned to older versions, see [Projects on older versions](#projec
 | `appdata.xml` installed to `share/appdata` | `<id>.metainfo.xml` installed to `share/metainfo` |
 | Schema id or path hard-coded to the release app id | Template both from the build's application id (dconf keys values by path) so `.Devel` builds keep separate settings |
 | `pretty_env_logger` (unmaintained) | `tracing` + `tracing-subscriber` with `EnvFilter`, or `glib::GlibLogger` |
-| ashpd with the `async-std` feature | ashpd's `async-io` feature (awaited on the GLib main context) or `tokio` if you already run tokio. oo7 0.6 still names its async-io option `async-std`. |
-| gettext-rs 0.7 safe `setlocale` | gettext-rs 0.8: `setlocale` is `unsafe`; call it first thing in `main` with a SAFETY comment |
+| ashpd with the `async-std` feature | ashpd's `async-io` feature (awaited on the GLib main context) or `tokio` if you already run tokio. oo7 0.7 still names its async-io option `async-std`. |
+| gettext-rs 0.7 safe `setlocale` | Since gettext-rs 0.8 `setlocale` is `unsafe`; call it first thing in `main` with a SAFETY comment |
 | `--share=network` in a Flathub (stable) manifest's `build-args` | Offline builds: vendored tarball or `cargo-sources.json` from flatpak-cargo-generator |
 
 ## How to check whether something is deprecated

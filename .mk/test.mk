@@ -85,7 +85,7 @@ template-generate: ## Generate the sample app from the template into TEMPLATE_CH
 	  --crate "$(TEMPLATE_CHECK_BIN)" --dest "$(TEMPLATE_CHECK_DIR)"
 
 .PHONY: template-check
-template-check: template-generate ## Generate the sample app, lint it and build/test it with Meson (needs GTK 4.22, libadwaita 1.9)
+template-check: template-generate ## Generate the sample app, lint it and build/test it with Meson (needs GTK 4.24, libadwaita 1.10)
 	@cd "$(TEMPLATE_CHECK_DIR)" && cargo fmt --all -- --check
 	@cd "$(TEMPLATE_CHECK_DIR)" && cargo clippy --all-targets -- -D warnings
 	@cd "$(TEMPLATE_CHECK_DIR)" && meson setup _build -Dprofile=development
@@ -93,7 +93,7 @@ template-check: template-generate ## Generate the sample app, lint it and build/
 	@cd "$(TEMPLATE_CHECK_DIR)" && meson test -C _build --print-errorlogs
 
 .PHONY: template-flatpak
-template-flatpak: template-generate ## Generate the sample app and build/test it with flatpak-builder (GNOME 50 SDK)
+template-flatpak: template-generate ## Generate the sample app and build/test it with flatpak-builder (GNOME 51 SDK)
 	@cd "$(TEMPLATE_CHECK_DIR)" && flatpak-builder --user --install-deps-from=flathub --force-clean \
 	  _flatpak build-aux/$(TEMPLATE_CHECK_APP_ID).Devel.json > _flatpak.log 2>&1 \
 	  || { tail -n 50 _flatpak.log >&2; exit 1; }

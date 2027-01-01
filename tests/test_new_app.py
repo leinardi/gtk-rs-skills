@@ -262,8 +262,8 @@ TOOLCHAIN = ("meson", "ninja", "glib-compile-schemas", "gsettings", "blueprint-c
 
 @pytest.mark.skipif(
     any(shutil.which(tool) is None for tool in TOOLCHAIN)
-    or subprocess.run(["pkg-config", "--exists", "gtk4 >= 4.22", "libadwaita-1 >= 1.9"], check=False).returncode != 0,
-    reason="needs meson, blueprint-compiler, gsettings and GTK 4.22 / libadwaita 1.9 development files",
+    or subprocess.run(["pkg-config", "--exists", "gtk4 >= 4.24", "libadwaita-1 >= 1.10"], check=False).returncode != 0,
+    reason="needs meson, blueprint-compiler, gsettings and GTK 4.24 / libadwaita 1.10 development files",
 )
 def test_devel_and_release_settings_are_isolated(generated: Path, tmp_path: Path) -> None:
     # dconf stores values by path, so the two profiles need different schema paths, not just different ids.

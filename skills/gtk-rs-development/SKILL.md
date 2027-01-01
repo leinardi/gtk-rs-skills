@@ -8,7 +8,7 @@ description: Modern gtk-rs (gtk4-rs + libadwaita) application development guide 
 Build GTK 4 / libadwaita apps in Rust the way current, well-maintained GNOME apps do. This file holds the rules that
 apply to every change; topic details live in `references/` — open the one that matches the task before writing code.
 
-Tested baseline: **gtk4 0.11 / libadwaita 0.9 / glib 0.22**, GTK 4.22, libadwaita 1.9 (GNOME 50), Rust edition
+Tested baseline: **gtk4 0.11 / libadwaita 0.9 / glib 0.22**, GTK 4.24, libadwaita 1.10 (GNOME 51), Rust edition
 2024, Blueprint templates, Meson + Flatpak. Every snippet in the references is checked against it, and the scaffold
 requires it. Existing projects keep the versions they support (see step 4 below). For a brand-new project use the
 `gtk-rs-new-app` skill; to audit code use `gtk-rs-review`.
